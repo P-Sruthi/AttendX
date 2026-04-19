@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student · AttendX</title>
+  <link rel="stylesheet" href="/static/css/main.css"/>
+  <link rel="stylesheet" href="/static/css/student.css"/>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body class="student-body">
+  <div class="grid-bg"></div>
+
+  <!-- ── Sidebar ── -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <span>AttendX</span>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="userInitial">?</div>
+      <div class="user-info">
+        <span class="user-name" id="sidebarName">Student</span>
+        <span class="user-role">Student Portal</span>
+      </div>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li class="nav-item active" data-tab="mark-tab">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="10" cy="10" r="8"/><path d="M6 10l3 3 5-5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Mark Attendance
+      </li>
+      <li class="nav-item" data-tab="records-tab">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="3" y="3" width="14" height="14" rx="2"/>
+          <path d="M7 7h6M7 10h6M7 13h4" stroke-linecap="round"/>
+        </svg>
+        My Records
+      </li>
+    </ul>
+
+    <button class="btn-logout" id="logoutBtn">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M13 10H4m0 0l3-3M4 10l3 3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M8 6V5a2 2 0 012-2h5a2 2 0 012 2v10a2 2 0 01-2 2h-5a2 2 0 01-2-2v-1" stroke-linecap="round"/>
+      </svg>
+      Logout
+    </button>
+  </nav>
+
+  <!-- ── Main Content ── -->
+  <main class="main-content">
+
+    <!-- ═══ Mark Attendance ═══ -->
+    <div class="tab-panel active" id="mark-tab">
+      <div class="page-header">
+        <h2>Mark Attendance</h2>
+        <p>Complete all required steps to mark your attendance</p>
+      </div>
+
+      <!-- Step 1: Session -->
+      <div class="section-card">
+        <div class="section-title">
+          <span class="step-badge">1</span>
+          Enter Session ID
+        </div>
+        <div class="input-row">
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="14" height="14" rx="2"/></svg>
+            <input type="number" id="sessionId" placeholder="Session ID from your teacher" min="1"/>
+          </div>
+          <button class="btn-secondary" id="loadSessionBtn">Load Session</button>
+        </div>
+        <div id="sessionInfo" class="session-info hidden"></div>
+      </div>
+
+      <!-- Step 2: Geo-fence -->
+      <div class="section-card">
+        <div class="section-title">
+          <span class="step-badge">2</span>
+          Location Verification
+          <span class="factor-badge required">Required</span>
+        </div>
+        <div class="geo-display">
+          <div class="geo-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="12" cy="12" r="10" stroke-dasharray="3 3"/>
+              <circle cx="12" cy="12" r="4"/>
+              <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+            </svg>
+          </div>
+          <div class="geo-info">
+            <div id="geoStatus" class="geo-status idle">Not captured</div>
+            <div id="geoCoords" class="geo-coords">–– , ––</div>
+            <div id="geoDistance" class="geo-distance"></div>
+          </div>
+          <button class="btn-capture" id="getLocationBtn">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="2" fill="currentColor" stroke="none"/></svg>
+            Get Location
+          </button>
+        </div>
+        <div id="geoResult" class="check-result"></div>
+      </div>
+
+      <!-- Step 3: Face Recognition -->
+      <div class="section-card">
+        <div class="section-title">
+          <span class="step-badge">3</span>
+          Facial Recognition
+          <span class="factor-badge required">Required</span>
+        </div>
+        <div class="webcam-area">
+          <div class="video-container">
+            <video id="webcamVideo" autoplay playsinline muted></video>
+            <canvas id="faceCanvas" style="display:none"></canvas>
+            <div class="video-overlay"><div class="face-guide"></div></div>
+          </div>
+          <div class="webcam-controls">
+            <button class="btn-secondary" id="startCameraBtn">▶ Start Camera</button>
+            <button class="btn-capture" id="captureFaceBtn" disabled>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="8" r="3"/><rect x="3" y="5" width="14" height="10" rx="2"/></svg>
+              Capture Face
+            </button>
+          </div>
+          <div id="capturedFacePreview" class="face-preview hidden">
+            <img id="capturedFaceImg" alt="Captured"/>
+            <span class="preview-label">✓ Face Captured</span>
+          </div>
+        </div>
+        <div id="faceResult" class="check-result"></div>
+      </div>
+
+      <!-- Step 4: QR (Optional) -->
+      <div class="section-card">
+        <div class="section-title">
+          <span class="step-badge">4</span>
+          QR Code Scan
+          <span class="factor-badge optional">Optional</span>
+        </div>
+        <div class="qr-area">
+          <button class="btn-secondary" id="startQrBtn">📷 Start QR Scanner</button>
+          <div id="qrReader" style="width:100%;max-width:320px;display:none;border-radius:12px;overflow:hidden;"></div>
+          <div id="qrResult" class="check-result"></div>
+          <div id="qrPayload" class="qr-payload hidden"></div>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div class="submit-area">
+        <button class="btn-submit" id="markAttendanceBtn">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l4 4 8-8"/></svg>
+          Mark Attendance
+        </button>
+        <div id="submitResult" class="submit-result hidden"></div>
+      </div>
+    </div>
+
+    <!-- ═══ My Records ═══ -->
+    <div class="tab-panel" id="records-tab">
+      <div class="page-header">
+        <h2>My Attendance Records</h2>
+        <button class="btn-secondary" id="refreshRecordsBtn">↻ Refresh</button>
+      </div>
+
+      <div class="stats-row" id="myStats">
+        <div class="stat-chip"><span id="totalClasses">–</span><label>Total Sessions</label></div>
+        <div class="stat-chip"><span id="presentCount">–</span><label>Present</label></div>
+        <div class="stat-chip"><span id="attendancePct">–</span><label>Percentage</label></div>
+      </div>
+
+      <div class="section-card">
+        <div class="table-wrapper">
+          <table class="records-table">
+            <thead>
+              <tr><th>Subject</th><th>Classroom</th><th>Date / Time</th><th>Geo</th><th>Face</th><th>QR</th><th>Similarity</th></tr>
+            </thead>
+            <tbody id="recordsBody">
+              <tr><td colspan="7" class="empty-row">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+  <script src="/static/js/student.js"></script>
+</body>
+</html>

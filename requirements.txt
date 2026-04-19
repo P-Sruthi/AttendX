@@ -1,0 +1,21 @@
+# Smart Attendance System – Python Dependencies
+# Install: pip install -r requirements.txt
+
+# ── Web framework ──────────────────────────────
+Flask==3.0.3
+Flask-Cors==4.0.1
+
+# ── Password hashing ───────────────────────────
+bcrypt==4.1.3
+
+# ── Face Recognition (no compilation needed) ───
+deepface
+tf-keras
+
+# ── Computer Vision ────────────────────────────
+opencv-python==4.10.0.84
+numpy==1.26.4
+
+# ── QR Code ────────────────────────────────────
+qrcode[pil]==7.4.2
+Pillow==10.3.0

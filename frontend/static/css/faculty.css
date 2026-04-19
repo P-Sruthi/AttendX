@@ -1,0 +1,71 @@
+/* faculty.css – Faculty Portal */
+.faculty-body { display:flex; min-height:100vh; }
+.faculty-av { background:linear-gradient(135deg,#8b5cf6,#6366f1) !important; box-shadow:0 4px 12px rgba(139,92,246,0.3) !important; }
+
+/* Stats grid */
+.fac-stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1.2rem; margin-bottom:2rem; }
+.fac-stat-card {
+  border-radius:var(--radius-lg); padding:1.4rem 1.5rem;
+  display:flex; flex-direction:column; gap:0.5rem;
+  position:relative; overflow:hidden; transition:var(--transition);
+  background:var(--bg2); border:1px solid var(--border);
+}
+.fac-stat-card:hover { transform:translateY(-2px); box-shadow:var(--shadow); }
+.fac-stat-card.indigo { border-top:2px solid var(--accent); }
+.fac-stat-card.green  { border-top:2px solid var(--green); }
+.fac-stat-card.purple { border-top:2px solid var(--purple); }
+.fac-stat-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; margin-bottom:0.2rem; }
+.fac-stat-card.indigo .fac-stat-icon { background:rgba(99,102,241,0.14); color:var(--accent3); }
+.fac-stat-card.green  .fac-stat-icon { background:rgba(16,185,129,0.14); color:var(--green2); }
+.fac-stat-card.purple .fac-stat-icon { background:rgba(167,139,250,0.14); color:var(--purple); }
+.fac-stat-icon svg { width:20px; height:20px; }
+.fac-stat-val { font-size:2.2rem; font-weight:800; color:var(--text); letter-spacing:-1px; line-height:1; }
+.fac-stat-label { font-size:0.68rem; color:var(--text3); text-transform:uppercase; letter-spacing:0.8px; font-weight:700; }
+
+/* Active sessions list */
+.active-sessions-list { display:flex; flex-direction:column; gap:0.8rem; }
+.empty-text { color:var(--text3); font-size:0.82rem; text-align:center; padding:1.5rem; }
+
+.active-session-card {
+  display:flex; align-items:center; gap:1rem; flex-wrap:wrap;
+  padding:1rem 1.2rem;
+  background:linear-gradient(135deg,rgba(16,185,129,0.07),rgba(16,185,129,0.03));
+  border:1px solid rgba(16,185,129,0.2); border-radius:var(--radius-lg);
+  transition:var(--transition);
+}
+.active-session-card:hover { border-color:rgba(16,185,129,0.35); }
+.sess-info { flex:1; min-width:0; }
+.sess-subject { font-weight:800; color:var(--text); font-size:0.95rem; }
+.sess-meta { font-size:0.74rem; color:var(--text3); margin-top:2px; }
+.sess-count { display:flex; flex-direction:column; align-items:center; gap:1px; flex-shrink:0; }
+.sess-count-num { font-size:1.3rem; font-weight:800; color:var(--green2); line-height:1; }
+.sess-count-label { font-size:0.6rem; color:var(--text3); text-transform:uppercase; letter-spacing:0.5px; }
+.sess-actions { display:flex; gap:0.5rem; flex-shrink:0; flex-wrap:wrap; }
+
+/* Live panel */
+.live-dot {
+  width:10px; height:10px; border-radius:50%;
+  background:var(--green2); box-shadow:0 0 8px var(--green2);
+  animation:pulse 1.5s infinite; flex-shrink:0;
+}
+
+/* Session status badges */
+.sess-active { display:inline-flex; align-items:center; gap:0.35rem; padding:0.24rem 0.7rem; border-radius:99px; font-size:0.68rem; font-weight:700; background:rgba(16,185,129,0.12); color:var(--green2); border:1px solid rgba(16,185,129,0.28); }
+.sess-active::before { content:''; width:6px; height:6px; background:var(--green2); border-radius:50%; animation:pulse 2s infinite; flex-shrink:0; }
+.sess-ended { display:inline-block; padding:0.24rem 0.7rem; border-radius:99px; font-size:0.68rem; font-weight:600; background:var(--glass); color:var(--text3); border:1px solid var(--border); }
+
+/* Table action buttons */
+.btn-table-action { padding:0.26rem 0.65rem; border-radius:8px; font-size:0.68rem; cursor:pointer; font-family:var(--font-head); font-weight:600; border:1px solid var(--border); background:var(--glass2); color:var(--text2); transition:var(--transition); margin-right:0.28rem; white-space:nowrap; }
+.btn-table-action:hover { border-color:var(--border2); color:var(--text); background:rgba(255,255,255,0.08); }
+.btn-table-action.danger:hover  { border-color:rgba(248,113,113,0.38); color:var(--red); background:rgba(248,113,113,0.08); }
+.btn-table-action.accent { border-color:rgba(99,102,241,0.28); color:var(--accent3); }
+.btn-table-action.accent:hover  { background:rgba(99,102,241,0.12); border-color:rgba(99,102,241,0.5); }
+.btn-table-action.green { border-color:rgba(16,185,129,0.28); color:var(--green2); }
+.btn-table-action.green:hover   { background:rgba(16,185,129,0.1); border-color:rgba(16,185,129,0.5); }
+
+/* Face status */
+.face-yes { display:inline-flex; align-items:center; gap:0.3rem; color:var(--green2); font-size:0.75rem; font-weight:700; background:rgba(16,185,129,0.1); padding:0.2rem 0.6rem; border-radius:99px; border:1px solid rgba(16,185,129,0.2); }
+.face-no  { display:inline-flex; align-items:center; gap:0.3rem; color:var(--red); font-size:0.75rem; font-weight:700; background:rgba(248,113,113,0.08); padding:0.2rem 0.6rem; border-radius:99px; border:1px solid rgba(248,113,113,0.2); }
+
+/* Session ID highlight */
+.sess-id-badge { display:inline-flex; align-items:center; justify-content:center; background:rgba(99,102,241,0.12); color:var(--accent3); border:1px solid rgba(99,102,241,0.25); border-radius:8px; padding:0.15rem 0.5rem; font-size:0.72rem; font-weight:800; font-family:var(--font-mono); }

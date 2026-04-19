@@ -1,0 +1,73 @@
+/* student.css – Student Portal v3 */
+
+/* ── Session info banner ── */
+.session-info {
+  margin-top:0.9rem; padding:1rem 1.2rem;
+  background:linear-gradient(135deg,rgba(99,102,241,0.07),rgba(34,211,238,0.04));
+  border:1px solid rgba(99,102,241,0.18); border-radius:var(--radius);
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:0.8rem;
+}
+.session-info .si-label { color:var(--text3); font-size:0.64rem; text-transform:uppercase; letter-spacing:0.8px; font-weight:700; display:block; margin-bottom:2px; }
+.session-info .si-val { color:var(--text); font-weight:700; font-size:0.88rem; }
+
+/* ── Geo display ── */
+.geo-display {
+  display:flex; align-items:center; gap:1.1rem; flex-wrap:wrap;
+  padding:0.9rem 1rem; background:var(--glass2); border:1px solid var(--border); border-radius:var(--radius);
+}
+.geo-icon-wrap { width:52px; height:52px; flex-shrink:0; background:rgba(16,185,129,0.12); border-radius:14px; display:flex; align-items:center; justify-content:center; color:var(--green2); }
+.geo-icon-wrap svg { width:26px; height:26px; }
+.geo-info { flex:1; min-width:140px; }
+.geo-status { font-size:0.94rem; font-weight:800; }
+.geo-status.idle    { color:var(--text3); }
+.geo-status.loading { color:var(--amber); }
+.geo-status.success { color:var(--green2); }
+.geo-status.fail    { color:var(--red); }
+.geo-coords  { font-size:0.72rem; color:var(--text2); margin-top:0.2rem; font-family:var(--font-mono); }
+.geo-distance{ font-size:0.7rem; color:var(--text3); margin-top:0.15rem; }
+
+/* ── Webcam ── */
+.webcam-area { display:flex; flex-direction:column; align-items:flex-start; gap:1rem; width:100%; }
+.video-container {
+  position:relative; width:100%; max-width:380px;
+  border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border2);
+  background:#000; aspect-ratio:4/3; box-shadow:0 8px 36px rgba(0,0,0,0.5);
+}
+.video-container video { width:100%; height:100%; object-fit:cover; display:block; }
+.video-overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; background:radial-gradient(ellipse 50% 60% at 50% 50%, transparent 52%, rgba(0,0,0,0.5) 100%); }
+.face-guide {
+  width:145px; height:175px; border:2.5px solid rgba(99,102,241,0.85);
+  border-radius:50%; box-shadow:0 0 28px rgba(99,102,241,0.4);
+  animation:guidePulse 2.8s ease-in-out infinite;
+}
+@keyframes guidePulse {
+  0%,100% { border-color:rgba(99,102,241,0.6); box-shadow:0 0 18px rgba(99,102,241,0.2); }
+  50%     { border-color:rgba(99,102,241,1);   box-shadow:0 0 38px rgba(99,102,241,0.55); }
+}
+.webcam-controls { display:flex; gap:0.7rem; flex-wrap:wrap; }
+
+.face-preview { display:flex; align-items:center; gap:0.9rem; padding:0.65rem 1rem; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.2); border-radius:var(--radius); }
+.face-preview img { width:50px; height:50px; border-radius:50%; object-fit:cover; border:2px solid var(--green2); box-shadow:0 0 10px rgba(16,185,129,0.35); }
+.preview-label { font-size:0.8rem; color:var(--green2); font-weight:700; }
+
+/* ── QR area ── */
+.qr-area { display:flex; flex-direction:column; gap:0.9rem; align-items:flex-start; width:100%; }
+.qr-payload { font-size:0.72rem; color:var(--text2); word-break:break-all; padding:0.55rem 0.8rem; background:var(--glass2); border-radius:var(--radius); border:1px solid var(--border); font-family:var(--font-mono); }
+
+/* ── Check result banners ── */
+.check-result { margin-top:0.75rem; font-size:0.82rem; font-weight:600; }
+.check-pass { color:var(--green2); background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.2); padding:0.55rem 0.9rem; border-radius:var(--radius); }
+.check-fail { color:var(--red);    background:rgba(248,113,113,0.08); border:1px solid rgba(248,113,113,0.2); padding:0.55rem 0.9rem; border-radius:var(--radius); }
+.check-info { color:var(--accent3); background:rgba(99,102,241,0.07); border:1px solid rgba(99,102,241,0.18); padding:0.55rem 0.9rem; border-radius:var(--radius); }
+
+/* ── Submit ── */
+.submit-area { display:flex; flex-direction:column; align-items:flex-start; gap:1.2rem; padding-top:0.4rem; width:100%; }
+.submit-result { width:100%; }
+.submit-result.success { background:rgba(16,185,129,0.09); border:1px solid rgba(16,185,129,0.28); color:var(--green2); padding:1.2rem 1.3rem; border-radius:var(--radius-lg); font-size:0.86rem; line-height:1.85; }
+.submit-result.error   { background:rgba(248,113,113,0.09); border:1px solid rgba(248,113,113,0.28); color:var(--red); padding:1.2rem 1.3rem; border-radius:var(--radius-lg); font-size:0.86rem; line-height:1.85; }
+
+/* ── My records stats ── */
+.stats-row { display:flex; gap:1rem; margin-bottom:1.5rem; flex-wrap:wrap; }
+.stat-chip { flex:1; min-width:110px; background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius-lg); padding:1rem 1.1rem; }
+.stat-chip span { display:block; font-size:1.55rem; font-weight:800; color:var(--accent3); letter-spacing:-0.5px; }
+.stat-chip label { font-size:0.64rem; color:var(--text3); text-transform:uppercase; letter-spacing:0.8px; font-weight:700; margin-top:2px; display:block; }

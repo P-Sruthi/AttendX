@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Faculty · AttendX</title>
+  <link rel="stylesheet" href="/static/css/main.css"/>
+  <link rel="stylesheet" href="/static/css/faculty.css"/>
+</head>
+<body class="faculty-body">
+  <div class="grid-bg"></div>
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <span>AttendX</span>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar faculty-av" id="facAvatar">F</div>
+      <div class="user-info">
+        <span class="user-name" id="facName">Faculty</span>
+        <span class="user-role" id="facDept">Faculty Portal</span>
+      </div>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li class="nav-item active" data-tab="dashboard-tab">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg>
+        Dashboard
+      </li>
+      <li class="nav-item" data-tab="sessions-tab">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8"/><path d="M10 6v4l3 2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        My Sessions
+      </li>
+      <li class="nav-item" data-tab="students-tab">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="6" r="3"/><path d="M2 17c0-3.314 2.686-6 6-6h4" stroke-linecap="round"/><path d="M15 13v4m-2-2h4" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
+        Students
+      </li>
+    </ul>
+
+    <button class="btn-logout" id="logoutBtn">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 10H4m0 0l3-3M4 10l3 3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 6V5a2 2 0 012-2h5a2 2 0 012 2v10a2 2 0 01-2 2h-5a2 2 0 01-2-2v-1" stroke-linecap="round"/></svg>
+      Logout
+    </button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Dashboard -->
+    <div class="tab-panel active" id="dashboard-tab">
+      <div class="page-header">
+        <h2 id="dashGreeting">Faculty Dashboard</h2>
+        <p>Manage your class sessions and track attendance</p>
+      </div>
+
+      <div class="fac-stats-grid">
+        <div class="fac-stat-card indigo">
+          <div class="fac-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2" stroke-linecap="round"/></svg></div>
+          <div class="fac-stat-val" id="fac-total-sessions">–</div>
+          <div class="fac-stat-label">Total Sessions</div>
+        </div>
+        <div class="fac-stat-card green">
+          <div class="fac-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></div>
+          <div class="fac-stat-val" id="fac-active-sessions">–</div>
+          <div class="fac-stat-label">Active Now</div>
+        </div>
+        <div class="fac-stat-card purple">
+          <div class="fac-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke-linecap="round"/></svg></div>
+          <div class="fac-stat-val" id="fac-total-attendance">–</div>
+          <div class="fac-stat-label">Total Attendance</div>
+        </div>
+      </div>
+
+      <!-- Quick Start Session -->
+      <div class="section-card">
+        <div class="section-title">⚡ Quick Start Session</div>
+        <div class="form-grid">
+          <div class="field-group">
+            <label>Classroom *</label>
+            <div class="input-wrap">
+              <select id="quickClassroom"><option value="">Select classroom…</option></select>
+            </div>
+          </div>
+          <div class="field-group">
+            <label>Subject *</label>
+            <div class="input-wrap">
+              <input type="text" id="quickSubject" placeholder="e.g. Data Structures" style="padding-left:0.9rem"/>
+            </div>
+          </div>
+        </div>
+        <button class="btn-primary" id="quickStartBtn">▶ Start Session Now</button>
+        <div id="quickStartMsg" class="msg-box hidden"></div>
+      </div>
+
+      <!-- Active Sessions -->
+      <div class="section-card">
+        <div class="section-title">
+          🟢 Active Sessions
+          <button class="btn-sm" id="refreshDashBtn">↻ Refresh</button>
+        </div>
+        <div id="activeSessionsList" class="active-sessions-list">
+          <p class="empty-text">No active sessions</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Sessions -->
+    <div class="tab-panel" id="sessions-tab">
+      <div class="page-header">
+        <h2>My Sessions</h2>
+        <p>All sessions you have created</p>
+      </div>
+
+      <div class="section-card collapsible">
+        <div class="section-title toggle-header" data-target="newSessionForm">
+          <span>➕ Create New Session</span>
+          <svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8l5 5 5-5" stroke-linecap="round"/></svg>
+        </div>
+        <div id="newSessionForm" class="collapsible-body">
+          <div class="form-grid">
+            <div class="field-group">
+              <label>Classroom *</label>
+              <div class="input-wrap"><select id="sessClassroom"><option value="">Select classroom…</option></select></div>
+            </div>
+            <div class="field-group">
+              <label>Subject *</label>
+              <div class="input-wrap"><input type="text" id="sessSubject" placeholder="e.g. Operating Systems" style="padding-left:0.9rem"/></div>
+            </div>
+          </div>
+          <button class="btn-primary" id="createSessionBtn">▶ Start Session</button>
+          <div id="createSessionMsg" class="msg-box hidden"></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Session History <button class="btn-sm" id="refreshSessionsBtn">↻ Refresh</button></div>
+        <div class="table-wrapper">
+          <table class="records-table">
+            <thead><tr><th>ID</th><th>Subject</th><th>Classroom</th><th>Started</th><th>Attendance</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="sessionsBody"><tr><td colspan="7" class="empty-row">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Live Attendance Panel -->
+      <div class="section-card" id="livePanel" style="display:none">
+        <div class="section-title">
+          <span class="live-dot"></span>
+          Live Attendance — <span id="livePanelTitle">Session</span>
+          <button class="btn-sm" style="margin-left:auto" id="closeLiveBtn">✕ Close</button>
+        </div>
+        <div class="table-wrapper">
+          <table class="records-table">
+            <thead><tr><th>Student</th><th>Roll No.</th><th>Geo</th><th>Face</th><th>QR</th><th>Similarity</th><th>Time</th></tr></thead>
+            <tbody id="liveBody"><tr><td colspan="7" class="empty-row">No attendance yet</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- QR Modal -->
+      <div id="qrModal" class="modal hidden">
+        <div class="modal-box">
+          <button class="modal-close" id="closeQrModal">✕</button>
+          <h3>📱 Session QR Code</h3>
+          <p class="modal-sub" id="qrSessionLabel"></p>
+          <img id="qrImage" src="" alt="QR Code" class="qr-modal-img"/>
+          <p class="qr-expiry" id="qrExpiry"></p>
+          <p class="modal-hint">Students scan this to assist attendance.<br>Geo-fence + Face recognition are still required.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Students (read-only) -->
+    <div class="tab-panel" id="students-tab">
+      <div class="page-header">
+        <h2>Enrolled Students</h2>
+        <p>Read-only view — contact admin to add students</p>
+      </div>
+      <div class="section-card">
+        <div class="section-title">Student List <button class="btn-sm" id="refreshStudentsBtn">↻ Refresh</button></div>
+        <div class="table-wrapper">
+          <table class="records-table">
+            <thead><tr><th>ID</th><th>Name</th><th>Roll No.</th><th>Email</th><th>Face Status</th></tr></thead>
+            <tbody id="studentsBody"><tr><td colspan="5" class="empty-row">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+  <script src="/static/js/faculty.js"></script>
+</body>
+</html>
