@@ -35,6 +35,7 @@ document.querySelectorAll('.nav-item').forEach(item => {
     if (item.dataset.tab === 'sessions-tab')  { loadSessions(); loadClassroomsForSelect('sessClassroom'); }
     if (item.dataset.tab === 'students-tab')  loadStudents();
     if (item.dataset.tab === 'dashboard-tab') loadDashboard();
+    if (item.dataset.tab === 'timetable-tab') loadMyTimetable();
   });
 });
 
@@ -228,6 +229,47 @@ async function loadStudents() {
   `).join('');
 }
 document.getElementById('refreshStudentsBtn').addEventListener('click', loadStudents);
+
+// ── Timetable ──────────────────────────────────────────────────
+async function loadMyTimetable() {
+  const records = await apiFetch('/api/timetable/faculty');
+  if (!records) return;
+  
+  const tbody = document.getElementById('timetableBody');
+  if (!records.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-row">No assigned timetable slots found for you.</td></tr>';
+    return;
+  }
+  
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  let html = '';
+  
+  for (const day of days) {
+    let rowHtml = `<tr><td style="font-weight:bold;">${day}</td>`;
+    for (let period = 1; period <= 6; period++) {
+      const slots = records.filter(r => r.day_of_week === day && r.period === period);
+      
+      if (slots.length === 0) {
+        rowHtml += `<td class="empty-slot">–</td>`;
+      } else {
+        let cellHtml = slots.map(s => {
+          let str = `<div style="font-size: 0.9em; font-weight: 500;">${s.subject}</div>`;
+          str += `<div style="font-size: 0.8em; color: #a1a1aa;">${s.branch}-${s.sem}-${s.section}</div>`;
+          if (s.room) str += `<div style="font-size: 0.8em; color: #a1a1aa;">@ ${s.room}</div>`;
+          if (s.batch) str += `<div style="font-size: 0.8em; color: #3b82f6;">(${s.batch})</div>`;
+          return `<div style="margin-bottom: 0.4rem; padding: 0.4rem; background: rgba(59, 130, 246, 0.15); border-left: 3px solid #3b82f6; border-radius: 4px;">${str}</div>`;
+        }).join('');
+        rowHtml += `<td>${cellHtml}</td>`;
+      }
+    }
+    rowHtml += `</tr>`;
+    html += rowHtml;
+  }
+  
+  tbody.innerHTML = html;
+}
+
+document.getElementById('refreshTimetableBtn').addEventListener('click', loadMyTimetable);
 
 // ── Helpers ────────────────────────────────────────────────────
 async function loadClassroomsForSelect(selectId) {

@@ -6,10 +6,32 @@
 // ══════════════════════════════════════════════════════════
 // Auth Guard
 // ══════════════════════════════════════════════════════════
+let userRole = null;
+let userBranch = null;
+
 async function checkAuth() {
   const res = await fetch('/api/auth/me', { credentials: 'include' });
-  if (!res.ok || (await res.json()).role !== 'admin') {
+  if (!res.ok) {
     window.location.href = '/';
+    return;
+  }
+  const user = await res.json();
+  if (user.role !== 'admin' && user.role !== 'branch_admin') {
+    window.location.href = '/';
+    return;
+  }
+  userRole = user.role;
+  userBranch = user.branch;
+  
+  if (userRole === 'admin') {
+    document.getElementById('navBranchAdmins').style.display = 'flex';
+  } else {
+    const sBranchInput = document.getElementById('sBranch');
+    if (sBranchInput) {
+      sBranchInput.value = userBranch;
+      sBranchInput.disabled = true;
+    }
+    document.querySelector('[data-tab="classrooms-tab"]').style.display = 'none';
   }
 }
 checkAuth();
@@ -26,11 +48,16 @@ document.querySelectorAll('.nav-item').forEach(item => {
 
     const tab = item.dataset.tab;
     if (tab === 'dashboard-tab')  loadDashboard();
+    if (tab === 'branch-admins-tab') loadBranchAdmins();
     if (tab === 'faculty-tab')    loadFaculty();
     if (tab === 'students-tab')   loadStudents();
-    if (tab === 'classrooms-tab') loadClassrooms();
-    if (tab === 'sessions-tab')   { loadSessions(); }
-    if (tab === 'report-tab')     loadReport();
+    if (item.dataset.tab === 'classrooms-tab') loadClassrooms();
+    if (item.dataset.tab === 'sessions-tab')   { loadSessions(); }
+    if (item.dataset.tab === 'report-tab')     loadReport();
+    if (item.dataset.tab === 'manage-timetable-tab') {
+      loadTimetableAdmin();
+      populateFacultyDropdown();
+    }
   });
 });
 
@@ -80,6 +107,44 @@ async function loadDashboard() {
 loadDashboard();
 
 // ══════════════════════════════════════════════════════════
+// BRANCH ADMINS
+// ══════════════════════════════════════════════════════════
+async function loadBranchAdmins() {
+  if (userRole !== 'admin') return;
+  const rows = await api('/api/admin/branch-admins');
+  if (!rows) return;
+  const tbody = document.getElementById('branchAdminsBody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty-row">No branch admins yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(b => `
+    <tr>
+      <td>${b.id}</td>
+      <td><code>${b.username}</code></td>
+      <td>${b.branch}</td>
+      <td>${fmtDate(b.created_at)}</td>
+    </tr>
+  `).join('');
+}
+
+document.getElementById('addBranchAdminBtn')?.addEventListener('click', async () => {
+  const username = document.getElementById('baUsername').value.trim();
+  const password = document.getElementById('baPassword').value.trim() || 'admin123';
+  const branch   = document.getElementById('baBranch').value.trim();
+  const msg      = document.getElementById('addBranchAdminMsg');
+
+  if (!username || !branch) { showMsg(msg, 'error', 'Username and Branch required'); return; }
+
+  const data = await api('/api/admin/branch-admins', 'POST', { username, password, branch });
+  if (data) {
+    showMsg(msg, 'success', `✓ Branch Admin added for ${branch}`);
+    loadBranchAdmins();
+    ['baUsername','baBranch'].forEach(id => document.getElementById(id).value = '');
+  }
+});
+
+// ══════════════════════════════════════════════════════════
 // FACULTY
 // ══════════════════════════════════════════════════════════
 async function loadFaculty() {
@@ -87,7 +152,7 @@ async function loadFaculty() {
   if (!rows) return;
   const tbody = document.getElementById('facultyBody');
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="6" class="empty-row">No faculty added yet</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" class="empty-row">No faculty added yet</td></tr>';
     return;
   }
   tbody.innerHTML = rows.map(f => `
@@ -96,7 +161,6 @@ async function loadFaculty() {
       <td>${f.name}</td>
       <td><code>${f.username || '–'}</code></td>
       <td>${f.department || '–'}</td>
-      <td>${f.subject || '–'}</td>
       <td>
         <button class="btn-table-action danger" onclick="deleteFaculty(${f.id})">Delete</button>
       </td>
@@ -109,7 +173,6 @@ document.getElementById('addFacultyBtn').addEventListener('click', async () => {
   const username = document.getElementById('fUsername').value.trim();
   const email    = document.getElementById('fEmail').value.trim();
   const dept     = document.getElementById('fDept').value.trim();
-  const subject  = document.getElementById('fSubject').value.trim();
   const pass     = document.getElementById('fPass').value.trim() || 'faculty123';
   const msg      = document.getElementById('addFacultyMsg');
 
@@ -119,14 +182,14 @@ document.getElementById('addFacultyBtn').addEventListener('click', async () => {
   }
 
   const data = await api('/api/admin/faculty', 'POST', {
-    name, username, email, department: dept, subject, password: pass
+    name, username, email, department: dept, password: pass
   });
 
   if (data) {
     showMsg(msg, 'success',
       `✓ Faculty added!  Login: ${data.username} / ${data.password}`);
     loadFaculty();
-    ['fName','fUsername','fEmail','fDept','fSubject'].forEach(id => {
+    ['fName','fUsername','fEmail','fDept'].forEach(id => {
       document.getElementById(id).value = '';
     });
     document.getElementById('fPass').value = 'faculty123';
@@ -155,7 +218,9 @@ async function loadStudents() {
       <td>${s.id}</td>
       <td>${s.name}</td>
       <td><code>${s.roll_number}</code></td>
-      <td>${s.email || '–'}</td>
+      <td>${s.branch || '–'}</td>
+      <td>${s.sem || '–'}</td>
+      <td>${s.section || '–'}</td>
       <td>${s.face_enrolled
         ? '<span class="face-yes">✓ Enrolled</span>'
         : '<span class="face-no">✗ Not enrolled</span>'}</td>
@@ -172,18 +237,26 @@ document.getElementById('addStudentBtn').addEventListener('click', async () => {
   const name  = document.getElementById('sName').value.trim();
   const roll  = document.getElementById('sRoll').value.trim();
   const email = document.getElementById('sEmail').value.trim();
+  const branch = userRole === 'branch_admin' ? userBranch : document.getElementById('sBranch').value.trim();
+  const sem = parseInt(document.getElementById('sSem').value) || 1;
+  const section = document.getElementById('sSection').value.trim();
   const pass  = document.getElementById('sPass').value.trim() || 'pass1234';
   const msg   = document.getElementById('addStudentMsg');
 
   if (!name || !roll) { showMsg(msg, 'error', 'Name and Roll Number required'); return; }
 
   const data = await api('/api/students/add', 'POST',
-    { name, roll_number: roll, email, password: pass });
+    { name, roll_number: roll, email, branch, sem, section, password: pass });
   if (data) {
     showMsg(msg, 'success',
       `✓ Student added! ID: ${data.student_id}  Login: ${data.username} / ${data.password}`);
     loadStudents();
-    ['sName','sRoll','sEmail'].forEach(id => document.getElementById(id).value = '');
+    const fieldsToClear = ['sName','sRoll','sEmail', 'sSem', 'sSection'];
+    if (userRole === 'admin') fieldsToClear.push('sBranch');
+    
+    fieldsToClear.forEach(id => {
+      if (document.getElementById(id)) document.getElementById(id).value = '';
+    });
   }
 });
 
@@ -366,6 +439,90 @@ async function loadReport() {
   `).join('');
 }
 document.getElementById('refreshReportBtn').addEventListener('click', loadReport);
+
+// ══════════════════════════════════════════════════════════
+// TIMETABLE MANAGEMENT
+// ══════════════════════════════════════════════════════════
+async function loadTimetableAdmin() {
+  const rows = await api('/api/timetable/manage');
+  if (!rows) return;
+  const tbody = document.getElementById('timetableAdminBody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-row">No timetable slots found</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(t => `
+    <tr>
+      <td>${t.id}</td>
+      <td>${t.branch}-${t.sem}-${t.section}</td>
+      <td>${t.day_of_week} / P${t.period}</td>
+      <td>${t.subject}</td>
+      <td>${t.room || '–'} ${t.batch ? `(${t.batch})` : ''}</td>
+      <td>${t.faculty_name || '–'}</td>
+      <td><button class="btn-table-action danger" onclick="deleteTimetableSlot(${t.id})">Delete</button></td>
+    </tr>
+  `).join('');
+  
+  if (userRole === 'branch_admin') {
+    const tBranchInput = document.getElementById('tBranch');
+    if (tBranchInput) {
+      tBranchInput.value = userBranch;
+      tBranchInput.disabled = true;
+    }
+  }
+}
+
+document.getElementById('refreshTimetableBtn').addEventListener('click', loadTimetableAdmin);
+
+async function populateFacultyDropdown() {
+  const facSelect = document.getElementById('tFaculty');
+  if (!facSelect) return;
+  
+  const faculty = await api('/api/admin/faculty');
+  if (!faculty) return;
+  
+  facSelect.innerHTML = '<option value="">Select Faculty...</option>' + 
+    faculty.map(f => `<option value="${f.id}">${f.name} (${f.department || 'No Dept'})</option>`).join('');
+}
+
+document.getElementById('addTimetableSlotBtn').addEventListener('click', async () => {
+  const branch = userRole === 'branch_admin' ? userBranch : document.getElementById('tBranch').value.trim();
+  const sem = document.getElementById('tSem').value;
+  const section = document.getElementById('tSection').value.trim();
+  const day = document.getElementById('tDay').value;
+  const period = document.getElementById('tPeriod').value;
+  const subject = document.getElementById('tSubject').value.trim();
+  const room = document.getElementById('tRoom').value.trim();
+  const batch = document.getElementById('tBatch').value.trim();
+  const faculty_id = document.getElementById('tFaculty').value;
+  
+  const msg = document.getElementById('addTimetableMsg');
+
+  if (!branch || !sem || !section || !subject || !faculty_id) {
+    showMsg(msg, 'error', 'Branch, Sem, Section, Subject, and Faculty are required');
+    return;
+  }
+
+  const data = await api('/api/timetable/manage', 'POST', { 
+    branch, sem, section, day_of_week: day, period, subject, room, batch, faculty_id 
+  });
+  
+  if (data) {
+    showMsg(msg, 'success', `✓ Timetable slot added successfully`);
+    loadTimetableAdmin();
+    ['tSem', 'tSection', 'tSubject', 'tRoom', 'tBatch'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('tPeriod').value = '1';
+    document.getElementById('tDay').value = 'Mon';
+    document.getElementById('tFaculty').value = '';
+    if (userRole === 'admin') document.getElementById('tBranch').value = '';
+  }
+});
+
+async function deleteTimetableSlot(id) {
+  if (!confirm('Delete this timetable slot?')) return;
+  const data = await api(`/api/timetable/manage/${id}`, 'DELETE');
+  if (data) loadTimetableAdmin();
+}
 
 // ══════════════════════════════════════════════════════════
 // HELPERS

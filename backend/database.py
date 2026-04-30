@@ -12,7 +12,7 @@ Tables:
 
 import sqlite3, os, bcrypt
 
-DB_PATH = os.path.join(os.path.dirname(__file__), 'attendance.db')
+DB_PATH = os.path.join(os.path.dirname(__file__), 'faculty_attendance.db')
 
 
 def get_db():
@@ -35,6 +35,7 @@ def init_db():
             password    TEXT    NOT NULL,
             role        TEXT    NOT NULL DEFAULT 'student',
             ref_id      INTEGER,          -- FK to students.id / faculty.id
+            branch      TEXT,             -- Used for branch_admin scope
             created_at  TEXT    DEFAULT (datetime('now'))
         )
     """)
@@ -46,7 +47,6 @@ def init_db():
             name        TEXT NOT NULL,
             email       TEXT,
             department  TEXT,
-            subject     TEXT,
             created_at  TEXT DEFAULT (datetime('now'))
         )
     """)
@@ -58,9 +58,27 @@ def init_db():
             name            TEXT NOT NULL,
             roll_number     TEXT UNIQUE NOT NULL,
             email           TEXT,
+            branch          TEXT,
+            sem             INTEGER,
+            section         TEXT,
             face_embedding  BLOB,
             face_image_path TEXT,
             created_at      TEXT DEFAULT (datetime('now'))
+        )
+    """)
+
+    # ── timetable ──────────────────────────────────────────────
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS timetable (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            branch          TEXT NOT NULL,
+            sem             INTEGER NOT NULL,
+            section         TEXT NOT NULL,
+            day_of_week     TEXT NOT NULL,
+            period          INTEGER NOT NULL,
+            subject         TEXT NOT NULL,
+            room            TEXT,
+            batch           TEXT
         )
     """)
 

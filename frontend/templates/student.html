@@ -44,6 +44,13 @@
         </svg>
         My Records
       </li>
+      <li class="nav-item" data-tab="timetable-tab">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M4 4h12v12H4z" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 8h12M8 4v12M12 4v12" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        My Timetable
+      </li>
     </ul>
 
     <button class="btn-logout" id="logoutBtn">
@@ -69,16 +76,12 @@
       <div class="section-card">
         <div class="section-title">
           <span class="step-badge">1</span>
-          Enter Session ID
+          Select Active Class
         </div>
-        <div class="input-row">
-          <div class="input-wrap">
-            <svg class="input-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="14" height="14" rx="2"/></svg>
-            <input type="number" id="sessionId" placeholder="Session ID from your teacher" min="1"/>
-          </div>
-          <button class="btn-secondary" id="loadSessionBtn">Load Session</button>
+        <div id="activeSessionsContainer">
+          <div class="check-result check-info">Checking for active classes...</div>
         </div>
-        <div id="sessionInfo" class="session-info hidden"></div>
+        <div id="sessionInfo" class="session-info hidden" style="margin-top: 1rem;"></div>
       </div>
 
       <!-- Step 2: Geo-fence -->
@@ -182,6 +185,35 @@
               <tr><th>Subject</th><th>Classroom</th><th>Date / Time</th><th>Geo</th><th>Face</th><th>QR</th><th>Similarity</th></tr>
             </thead>
             <tbody id="recordsBody">
+              <tr><td colspan="7" class="empty-row">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Timetable ═══ -->
+    <div class="tab-panel" id="timetable-tab">
+      <div class="page-header">
+        <h2>My Timetable</h2>
+        <button class="btn-secondary" id="refreshTimetableBtn">↻ Refresh</button>
+      </div>
+
+      <div class="section-card">
+        <div class="table-wrapper">
+          <table class="records-table timetable-table">
+            <thead>
+              <tr>
+                <th>Day / Period</th>
+                <th>I</th>
+                <th>II</th>
+                <th>III</th>
+                <th>IV</th>
+                <th>V</th>
+                <th>VI</th>
+              </tr>
+            </thead>
+            <tbody id="timetableBody">
               <tr><td colspan="7" class="empty-row">Loading…</td></tr>
             </tbody>
           </table>

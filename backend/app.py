@@ -29,6 +29,7 @@ def create_app():
     from routes.attendance_routes import attendance_bp
     from routes.qr_routes         import qr_bp
     from routes.faculty_routes    import faculty_bp
+    from routes.timetable_routes  import timetable_bp
 
     app.register_blueprint(auth_bp,       url_prefix='/api/auth')
     app.register_blueprint(admin_bp,      url_prefix='/api/admin')
@@ -36,6 +37,7 @@ def create_app():
     app.register_blueprint(attendance_bp, url_prefix='/api/attendance')
     app.register_blueprint(qr_bp,         url_prefix='/api/qr')
     app.register_blueprint(faculty_bp,    url_prefix='/api/faculty')
+    app.register_blueprint(timetable_bp,  url_prefix='/api/timetable')
 
     @app.route('/uploads/faces/<filename>')
     def serve_face(filename):

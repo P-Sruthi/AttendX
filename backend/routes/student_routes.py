@@ -16,7 +16,7 @@ student_bp = Blueprint('students', __name__)
 
 
 def require_admin():
-    if session.get('role') != 'admin':
+    if session.get('role') not in ('admin', 'branch_admin'):
         return jsonify({"error": "Admin access required"}), 403
     return None
 
@@ -30,6 +30,14 @@ def add_student():
     name        = data.get('name','').strip()
     roll_number = data.get('roll_number','').strip()
     email       = data.get('email','').strip()
+    
+    if session.get('role') == 'branch_admin':
+        branch = session.get('branch')
+    else:
+        branch = data.get('branch','').strip()
+        
+    sem         = data.get('sem', 1)
+    section     = data.get('section','').strip()
     password    = data.get('password','pass1234').strip()
 
     if not name or not roll_number:
@@ -38,8 +46,8 @@ def add_student():
     conn = get_db()
     try:
         cur = conn.execute(
-            "INSERT INTO students (name,roll_number,email) VALUES (?,?,?)",
-            (name, roll_number, email)
+            "INSERT INTO students (name,roll_number,email,branch,sem,section) VALUES (?,?,?,?,?,?)",
+            (name, roll_number, email, branch, sem, section)
         )
         student_id = cur.lastrowid
         hashed = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
@@ -86,14 +94,24 @@ def enroll_face():
 
 @student_bp.route('/list', methods=['GET'])
 def list_students():
-    if session.get('role') not in ('admin', 'faculty'):
+    if session.get('role') not in ('admin', 'faculty', 'branch_admin'):
         return jsonify({"error": "Access denied"}), 403
     conn = get_db()
-    rows = conn.execute("""
-        SELECT id, name, roll_number, email,
+    
+    query = """
+        SELECT id, name, roll_number, email, branch, sem, section,
                CASE WHEN face_embedding IS NOT NULL THEN 1 ELSE 0 END AS face_enrolled,
-               created_at FROM students ORDER BY name
-    """).fetchall()
+               created_at FROM students
+    """
+    params = []
+    
+    if session.get('role') == 'branch_admin':
+        query += " WHERE branch = ?"
+        params.append(session.get('branch'))
+    
+    query += " ORDER BY name"
+    
+    rows = conn.execute(query, params).fetchall()
     conn.close()
     return jsonify([dict(r) for r in rows])
 
@@ -102,7 +120,7 @@ def list_students():
 def get_student(student_id):
     conn = get_db()
     row = conn.execute("""
-        SELECT id, name, roll_number, email,
+        SELECT id, name, roll_number, email, branch, sem, section,
                CASE WHEN face_embedding IS NOT NULL THEN 1 ELSE 0 END AS face_enrolled,
                created_at FROM students WHERE id=?
     """, (student_id,)).fetchone()
@@ -116,7 +134,18 @@ def delete_student(student_id):
     err = require_admin()
     if err: return err
     conn = get_db()
-    conn.execute("DELETE FROM users WHERE ref_id=? AND role='student'", (student_id,))
-    conn.execute("DELETE FROM students WHERE id=?", (student_id,))
-    conn.commit(); conn.close()
+    try:
+        # Delete related attendance records first to avoid foreign key errors
+        conn.execute("DELETE FROM attendance WHERE student_id=?", (student_id,))
+        # Delete user login
+        conn.execute("DELETE FROM users WHERE ref_id=? AND role='student'", (student_id,))
+        # Delete student record
+        conn.execute("DELETE FROM students WHERE id=?", (student_id,))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        conn.close()
+        return jsonify({"error": str(e)}), 500
+        
+    conn.close()
     return jsonify({"message": "Student deleted"})

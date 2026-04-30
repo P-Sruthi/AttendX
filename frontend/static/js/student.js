@@ -37,7 +37,9 @@ document.querySelectorAll('.nav-item').forEach(item => {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     item.classList.add('active');
     document.getElementById(item.dataset.tab).classList.add('active');
+    if (item.dataset.tab === 'mark-tab') fetchActiveSessions();
     if (item.dataset.tab === 'records-tab') loadMyRecords();
+    if (item.dataset.tab === 'timetable-tab') loadMyTimetable();
   });
 });
 
@@ -57,21 +59,40 @@ let webcamStream  = null;   // MediaStream
 let qrScanner     = null;   // Html5Qrcode instance
 
 // ═══════════════════════════════════════════════════════════════
-// STEP 1 – Load Session
+// STEP 1 – Active Sessions
 // ═══════════════════════════════════════════════════════════════
-document.getElementById('loadSessionBtn').addEventListener('click', loadSession);
-document.getElementById('sessionId').addEventListener('keydown', e => {
-  if (e.key === 'Enter') loadSession();
-});
+async function fetchActiveSessions() {
+  const container = document.getElementById('activeSessionsContainer');
+  container.innerHTML = '<div class="check-result check-info">Checking for active classes...</div>';
+  document.getElementById('sessionInfo').classList.add('hidden');
+  sessionData = null;
 
-async function loadSession() {
-  const id = document.getElementById('sessionId').value;
-  if (!id) return;
+  const sessions = await apiFetch('/api/attendance/active_sessions');
+  if (!sessions) return;
 
-  const data = await apiFetch(`/api/qr/session/${id}`);
-  if (!data) return;
+  if (!sessions.length) {
+    container.innerHTML = '<div class="check-result check-fail">No active classes found for your subjects right now.</div>';
+    return;
+  }
 
+  container.innerHTML = sessions.map(s => `
+    <div class="active-session-card" style="cursor:pointer; margin-bottom: 0.5rem; padding: 1rem; border: 1px solid #334155; border-radius: 8px; background: rgba(255,255,255,0.02);" onclick='selectSession(${JSON.stringify(s)})'>
+      <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 0.2rem;">${s.subject}</div>
+      <div style="font-size: 0.9rem; color: #94a3b8;">${s.faculty_name || 'Faculty'} • @ ${s.classroom_name}</div>
+    </div>
+  `).join('');
+}
+
+// Call on initial load if mark-tab is active
+if (document.getElementById('mark-tab').classList.contains('active')) {
+  fetchActiveSessions();
+}
+
+window.selectSession = function(data) {
   sessionData = data;
+  const container = document.getElementById('activeSessionsContainer');
+  container.innerHTML = `<div class="check-result check-pass">✓ Selected: ${data.subject}</div>`;
+  
   const info  = document.getElementById('sessionInfo');
   info.classList.remove('hidden');
   info.innerHTML = `
@@ -81,6 +102,7 @@ async function loadSession() {
       <div><span class="si-label">Geo-fence Radius</span><div class="si-val">${data.radius_m}m</div></div>
       <div><span class="si-label">Session ID</span><div class="si-val">#${data.id}</div></div>
     </div>
+    <button class="btn-sm" style="margin-top: 1rem;" onclick="fetchActiveSessions()">Change Class</button>
   `;
 }
 
@@ -340,6 +362,50 @@ async function loadMyRecords() {
 }
 
 document.getElementById('refreshRecordsBtn').addEventListener('click', loadMyRecords);
+
+// ═══════════════════════════════════════════════════════════════
+// Timetable
+// ═══════════════════════════════════════════════════════════════
+async function loadMyTimetable() {
+  const records = await apiFetch('/api/timetable/student');
+  if (!records) return;
+  
+  const tbody = document.getElementById('timetableBody');
+  if (!records.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-row">No timetable available for your branch/sem/section</td></tr>';
+    return;
+  }
+  
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  let html = '';
+  
+  for (const day of days) {
+    let rowHtml = `<tr><td style="font-weight:bold;">${day}</td>`;
+    for (let period = 1; period <= 6; period++) {
+      // Find slots for this day and period
+      const slots = records.filter(r => r.day_of_week === day && r.period === period);
+      
+      if (slots.length === 0) {
+        rowHtml += `<td class="empty-slot">–</td>`;
+      } else {
+        // Render slots (might be multiple batches for the same period)
+        let cellHtml = slots.map(s => {
+          let str = `<div style="font-size: 0.9em; font-weight: 500;">${s.subject}</div>`;
+          if (s.room) str += `<div style="font-size: 0.8em; color: #a1a1aa;">@ ${s.room}</div>`;
+          if (s.batch) str += `<div style="font-size: 0.8em; color: #3b82f6;">(${s.batch})</div>`;
+          return `<div style="margin-bottom: 0.4rem; padding: 0.2rem; background: rgba(255,255,255,0.05); border-radius: 4px;">${str}</div>`;
+        }).join('');
+        rowHtml += `<td>${cellHtml}</td>`;
+      }
+    }
+    rowHtml += `</tr>`;
+    html += rowHtml;
+  }
+  
+  tbody.innerHTML = html;
+}
+
+document.getElementById('refreshTimetableBtn').addEventListener('click', loadMyTimetable);
 
 // ═══════════════════════════════════════════════════════════════
 // Helpers

@@ -12,8 +12,13 @@ admin_bp = Blueprint('admin', __name__)
 
 
 def require_admin():
-    if flask_session.get('role') != 'admin':
+    if flask_session.get('role') not in ('admin', 'branch_admin'):
         return jsonify({"error": "Admin access required"}), 403
+    return None
+
+def require_main_admin():
+    if flask_session.get('role') != 'admin':
+        return jsonify({"error": "Main admin access required"}), 403
     return None
 
 
@@ -21,7 +26,7 @@ def require_admin():
 
 @admin_bp.route('/classrooms', methods=['POST'])
 def create_classroom():
-    err = require_admin()
+    err = require_main_admin()
     if err: return err
     data      = request.get_json()
     name      = data.get('name','').strip()
@@ -53,13 +58,53 @@ def list_classrooms():
 
 @admin_bp.route('/classrooms/<int:cls_id>', methods=['DELETE'])
 def delete_classroom(cls_id):
-    err = require_admin()
+    err = require_main_admin()
     if err: return err
     conn = get_db()
     conn.execute("DELETE FROM classrooms WHERE id=?", (cls_id,))
     conn.commit()
     conn.close()
     return jsonify({"message": "Classroom deleted"})
+
+# ── Branch Admin Management ────────────────────────────────────────────────────
+
+@admin_bp.route('/branch-admins', methods=['POST'])
+def create_branch_admin():
+    err = require_main_admin()
+    if err: return err
+    data = request.get_json()
+    username = data.get('username', '').strip()
+    password = data.get('password', '').strip()
+    branch   = data.get('branch', '').strip()
+
+    if not username or not password or not branch:
+        return jsonify({"error": "username, password, branch required"}), 400
+
+    conn = get_db()
+    try:
+        hashed = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+        conn.execute(
+            "INSERT INTO users (username,password,role,branch) VALUES (?,?,'branch_admin',?)",
+            (username, hashed, branch)
+        )
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        conn.close()
+        if 'UNIQUE' in str(e):
+            return jsonify({"error": "Username already exists"}), 409
+        return jsonify({"error": str(e)}), 500
+    conn.close()
+    return jsonify({"message": "Branch admin created"}), 201
+
+@admin_bp.route('/branch-admins', methods=['GET'])
+def list_branch_admins():
+    err = require_main_admin()
+    if err: return err
+    conn = get_db()
+    rows = conn.execute("SELECT id, username, branch, created_at FROM users WHERE role='branch_admin' ORDER BY branch").fetchall()
+    conn.close()
+    return jsonify([dict(r) for r in rows])
 
 
 # ── Faculty Management ─────────────────────────────────────────────────────────
@@ -72,8 +117,13 @@ def add_faculty():
     data       = request.get_json()
     name       = data.get('name','').strip()
     email      = data.get('email','').strip()
-    department = data.get('department','').strip()
-    subject    = data.get('subject','').strip()
+    
+    # If branch_admin, force department to their branch
+    if flask_session.get('role') == 'branch_admin':
+        department = flask_session.get('branch')
+    else:
+        department = data.get('department','').strip()
+        
     password   = data.get('password','faculty123').strip()
     username   = data.get('username','').strip()
 
@@ -84,8 +134,8 @@ def add_faculty():
     try:
         # Insert faculty profile
         cur = conn.execute(
-            "INSERT INTO faculty (name,email,department,subject) VALUES (?,?,?,?)",
-            (name, email, department, subject)
+            "INSERT INTO faculty (name,email,department) VALUES (?,?,?)",
+            (name, email, department)
         )
         faculty_id = cur.lastrowid
 
@@ -117,19 +167,28 @@ def list_faculty():
     err = require_admin()
     if err: return err
     conn = get_db()
-    rows = conn.execute("""
+    
+    query = """
         SELECT f.*, u.username
         FROM faculty f
         LEFT JOIN users u ON u.ref_id=f.id AND u.role='faculty'
-        ORDER BY f.name
-    """).fetchall()
+    """
+    params = []
+    
+    if flask_session.get('role') == 'branch_admin':
+        query += " WHERE f.department = ?"
+        params.append(flask_session.get('branch'))
+        
+    query += " ORDER BY f.name"
+    
+    rows = conn.execute(query, params).fetchall()
     conn.close()
     return jsonify([dict(r) for r in rows])
 
 
 @admin_bp.route('/faculty/<int:fac_id>', methods=['DELETE'])
 def delete_faculty(fac_id):
-    err = require_admin()
+    err = require_main_admin()
     if err: return err
     conn = get_db()
     conn.execute("DELETE FROM users WHERE ref_id=? AND role='faculty'", (fac_id,))
@@ -167,15 +226,24 @@ def list_sessions():
     err = require_admin()
     if err: return err
     conn = get_db()
-    rows = conn.execute("""
+    
+    query = """
         SELECT s.*, c.name AS classroom_name,
                COALESCE(f.name,'—') AS faculty_name,
                (SELECT COUNT(*) FROM attendance a WHERE a.session_id=s.id) AS attendance_count
         FROM sessions s
         JOIN classrooms c ON s.classroom_id=c.id
         LEFT JOIN faculty f ON s.faculty_id=f.id
-        ORDER BY s.started_at DESC
-    """).fetchall()
+    """
+    params = []
+    
+    if flask_session.get('role') == 'branch_admin':
+        query += " WHERE f.department = ?"
+        params.append(flask_session.get('branch'))
+        
+    query += " ORDER BY s.started_at DESC"
+    
+    rows = conn.execute(query, params).fetchall()
     conn.close()
     return jsonify([dict(r) for r in rows])
 
@@ -198,22 +266,45 @@ def dashboard():
     err = require_admin()
     if err: return err
     conn = get_db()
-    total_students   = conn.execute("SELECT COUNT(*) FROM students").fetchone()[0]
-    total_faculty    = conn.execute("SELECT COUNT(*) FROM faculty").fetchone()[0]
-    total_sessions   = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
-    active_sessions  = conn.execute("SELECT COUNT(*) FROM sessions WHERE ended_at IS NULL").fetchone()[0]
-    total_attendance = conn.execute("SELECT COUNT(*) FROM attendance").fetchone()[0]
+    
+    role = flask_session.get('role')
+    branch = flask_session.get('branch')
+    
+    if role == 'branch_admin':
+        total_students   = conn.execute("SELECT COUNT(*) FROM students WHERE branch=?", (branch,)).fetchone()[0]
+        total_faculty    = conn.execute("SELECT COUNT(*) FROM faculty WHERE department=?", (branch,)).fetchone()[0]
+        total_sessions   = conn.execute("SELECT COUNT(*) FROM sessions s JOIN faculty f ON s.faculty_id=f.id WHERE f.department=?", (branch,)).fetchone()[0]
+        active_sessions  = conn.execute("SELECT COUNT(*) FROM sessions s JOIN faculty f ON s.faculty_id=f.id WHERE s.ended_at IS NULL AND f.department=?", (branch,)).fetchone()[0]
+        total_attendance = conn.execute("SELECT COUNT(*) FROM attendance a JOIN students st ON a.student_id=st.id WHERE st.branch=?", (branch,)).fetchone()[0]
 
-    recent = conn.execute("""
-        SELECT a.marked_at, st.name, st.roll_number, s.subject,
-               COALESCE(f.name,'—') AS faculty_name,
-               a.geo_valid, a.face_valid, a.qr_valid, a.face_similarity
-        FROM attendance a
-        JOIN students st ON a.student_id=st.id
-        JOIN sessions s  ON a.session_id=s.id
-        LEFT JOIN faculty f ON s.faculty_id=f.id
-        ORDER BY a.marked_at DESC LIMIT 10
-    """).fetchall()
+        recent = conn.execute("""
+            SELECT a.marked_at, st.name, st.roll_number, s.subject,
+                   COALESCE(f.name,'—') AS faculty_name,
+                   a.geo_valid, a.face_valid, a.qr_valid, a.face_similarity
+            FROM attendance a
+            JOIN students st ON a.student_id=st.id
+            JOIN sessions s  ON a.session_id=s.id
+            LEFT JOIN faculty f ON s.faculty_id=f.id
+            WHERE st.branch=?
+            ORDER BY a.marked_at DESC LIMIT 10
+        """, (branch,)).fetchall()
+    else:
+        total_students   = conn.execute("SELECT COUNT(*) FROM students").fetchone()[0]
+        total_faculty    = conn.execute("SELECT COUNT(*) FROM faculty").fetchone()[0]
+        total_sessions   = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
+        active_sessions  = conn.execute("SELECT COUNT(*) FROM sessions WHERE ended_at IS NULL").fetchone()[0]
+        total_attendance = conn.execute("SELECT COUNT(*) FROM attendance").fetchone()[0]
+
+        recent = conn.execute("""
+            SELECT a.marked_at, st.name, st.roll_number, s.subject,
+                   COALESCE(f.name,'—') AS faculty_name,
+                   a.geo_valid, a.face_valid, a.qr_valid, a.face_similarity
+            FROM attendance a
+            JOIN students st ON a.student_id=st.id
+            JOIN sessions s  ON a.session_id=s.id
+            LEFT JOIN faculty f ON s.faculty_id=f.id
+            ORDER BY a.marked_at DESC LIMIT 10
+        """).fetchall()
     conn.close()
 
     return jsonify({

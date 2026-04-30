@@ -35,12 +35,14 @@ def login():
     session['username'] = user['username']
     session['role']     = user['role']
     session['ref_id']   = user['ref_id']   # student_id or faculty_id
+    session['branch']   = user['branch']   # branch for branch_admin
 
     return jsonify({
         "message":  "Login successful",
         "role":     user['role'],
         "username": user['username'],
-        "ref_id":   user['ref_id']
+        "ref_id":   user['ref_id'],
+        "branch":   user['branch']
     })
 
 
@@ -58,5 +60,6 @@ def me():
         "user_id":  session['user_id'],
         "username": session['username'],
         "role":     session['role'],
-        "ref_id":   session.get('ref_id')
+        "ref_id":   session.get('ref_id'),
+        "branch":   session.get('branch')
     })

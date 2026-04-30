@@ -42,6 +42,13 @@
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="6" r="3"/><path d="M2 17c0-3.314 2.686-6 6-6h4" stroke-linecap="round"/><path d="M15 13v4m-2-2h4" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
         Students
       </li>
+      <li class="nav-item" data-tab="timetable-tab">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M4 4h12v12H4z" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 8h12M8 4v12M12 4v12" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        My Timetable
+      </li>
     </ul>
 
     <button class="btn-logout" id="logoutBtn">
@@ -189,6 +196,36 @@
           <table class="records-table">
             <thead><tr><th>ID</th><th>Name</th><th>Roll No.</th><th>Email</th><th>Face Status</th></tr></thead>
             <tbody id="studentsBody"><tr><td colspan="5" class="empty-row">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Timetable ═══ -->
+    <div class="tab-panel" id="timetable-tab">
+      <div class="page-header">
+        <h2>My Timetable</h2>
+        <button class="btn-secondary" id="refreshTimetableBtn">↻ Refresh</button>
+      </div>
+      <p class="modal-hint">Viewing your assigned classes for the week.</p>
+
+      <div class="section-card">
+        <div class="table-wrapper">
+          <table class="records-table timetable-table">
+            <thead>
+              <tr>
+                <th>Day / Period</th>
+                <th>I</th>
+                <th>II</th>
+                <th>III</th>
+                <th>IV</th>
+                <th>V</th>
+                <th>VI</th>
+              </tr>
+            </thead>
+            <tbody id="timetableBody">
+              <tr><td colspan="7" class="empty-row">Loading…</td></tr>
+            </tbody>
           </table>
         </div>
       </div>

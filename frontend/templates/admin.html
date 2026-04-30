@@ -1,20 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin · AttendX</title>
-  <link rel="stylesheet" href="/static/css/main.css"/>
-  <link rel="stylesheet" href="/static/css/admin.css"/>
+  <link rel="stylesheet" href="/static/css/main.css" />
+  <link rel="stylesheet" href="/static/css/admin.css" />
 </head>
+
 <body class="admin-body">
   <div class="grid-bg"></div>
 
   <nav class="sidebar">
     <div class="sidebar-brand">
       <div class="brand-icon sm">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z" />
+          <path d="M2 17l10 5 10-5" />
+          <path d="M2 12l10 5 10-5" />
         </svg>
       </div>
       <span>AttendX</span>
@@ -28,32 +33,71 @@
     </div>
     <ul class="sidebar-nav">
       <li class="nav-item active" data-tab="dashboard-tab">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="2" y="2" width="7" height="7" rx="1.5" />
+          <rect x="11" y="2" width="7" height="7" rx="1.5" />
+          <rect x="2" y="11" width="7" height="7" rx="1.5" />
+          <rect x="11" y="11" width="7" height="7" rx="1.5" />
+        </svg>
         Dashboard
       </li>
+      <li class="nav-item" data-tab="branch-admins-tab" id="navBranchAdmins" style="display: none;">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M10 2v16M2 10h16" stroke-linecap="round" />
+          <circle cx="10" cy="10" r="8" />
+        </svg>
+        Branch Admins
+      </li>
       <li class="nav-item" data-tab="faculty-tab">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="6" r="3"/><path d="M4 17c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke-linecap="round"/><path d="M15 3l1.5 1.5L19 2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="10" cy="6" r="3" />
+          <path d="M4 17c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke-linecap="round" />
+          <path d="M15 3l1.5 1.5L19 2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+        </svg>
         Faculty
       </li>
       <li class="nav-item" data-tab="students-tab">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="6" r="3"/><path d="M2 17c0-3.314 2.686-6 6-6" stroke-linecap="round"/><path d="M13 11l2 2 3-3" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="8" cy="6" r="3" />
+          <path d="M2 17c0-3.314 2.686-6 6-6" stroke-linecap="round" />
+          <path d="M13 11l2 2 3-3" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+        </svg>
         Students
       </li>
       <li class="nav-item" data-tab="classrooms-tab">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 17V8l7-5 7 5v9" stroke-linecap="round" stroke-linejoin="round"/><rect x="7" y="12" width="6" height="5" rx="1"/></svg>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M3 17V8l7-5 7 5v9" stroke-linecap="round" stroke-linejoin="round" />
+          <rect x="7" y="12" width="6" height="5" rx="1" />
+        </svg>
         Classrooms
       </li>
       <li class="nav-item" data-tab="sessions-tab">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8"/><path d="M10 6v4l3 2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="10" cy="10" r="8" />
+          <path d="M10 6v4l3 2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
         Sessions
       </li>
       <li class="nav-item" data-tab="report-tab">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M7 7h6M7 10h6M7 13h4" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="3" y="3" width="14" height="14" rx="2" />
+          <path d="M7 7h6M7 10h6M7 13h4" stroke-linecap="round" />
+        </svg>
         Report
+      </li>
+      <li class="nav-item" data-tab="manage-timetable-tab">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M4 4h12v12H4z" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 8h12M8 4v12M12 4v12" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Timetable
       </li>
     </ul>
     <button class="btn-logout" id="logoutBtn">
-      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 10H4m0 0l3-3M4 10l3 3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 6V5a2 2 0 012-2h5a2 2 0 012 2v10a2 2 0 01-2 2h-5a2 2 0 01-2-2v-1" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M13 10H4m0 0l3-3M4 10l3 3" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M8 6V5a2 2 0 012-2h5a2 2 0 012 2v10a2 2 0 01-2 2h-5a2 2 0 01-2-2v-1" stroke-linecap="round" />
+      </svg>
       Logout
     </button>
   </nav>
@@ -62,19 +106,121 @@
 
     <!-- Dashboard -->
     <div class="tab-panel active" id="dashboard-tab">
-      <div class="page-header"><h2>Dashboard</h2><p>System overview</p></div>
+      <div class="page-header">
+        <h2>Dashboard</h2>
+        <p>System overview</p>
+      </div>
       <div class="stats-grid">
-        <div class="stat-card"><div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2" stroke-linecap="round"/></svg></div><div class="stat-val" id="ds-students">–</div><div class="stat-label">Students</div></div>
-        <div class="stat-card"><div class="stat-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke-linecap="round"/></svg></div><div class="stat-val" id="ds-faculty">–</div><div class="stat-label">Faculty</div></div>
-        <div class="stat-card"><div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></div><div class="stat-val" id="ds-active">–</div><div class="stat-label">Active Sessions</div></div>
-        <div class="stat-card"><div class="stat-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke-linecap="round"/></svg></div><div class="stat-val" id="ds-attendance">–</div><div class="stat-label">Total Attendance</div></div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="9" cy="7" r="4" />
+              <path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2" stroke-linecap="round" />
+            </svg></div>
+          <div class="stat-val" id="ds-students">–</div>
+          <div class="stat-label">Students</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke-linecap="round" />
+            </svg></div>
+          <div class="stat-val" id="ds-faculty">–</div>
+          <div class="stat-label">Faculty</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="3" fill="currentColor" />
+            </svg></div>
+          <div class="stat-val" id="ds-active">–</div>
+          <div class="stat-label">Active Sessions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke-linecap="round" />
+            </svg></div>
+          <div class="stat-val" id="ds-attendance">–</div>
+          <div class="stat-label">Total Attendance</div>
+        </div>
       </div>
       <div class="section-card">
         <div class="section-title">Recent Attendance</div>
         <div class="table-wrapper">
           <table class="records-table">
-            <thead><tr><th>Student</th><th>Roll No.</th><th>Subject</th><th>Faculty</th><th>Geo</th><th>Face</th><th>Time</th></tr></thead>
-            <tbody id="recentBody"><tr><td colspan="7" class="empty-row">Loading…</td></tr></tbody>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Roll No.</th>
+                <th>Subject</th>
+                <th>Faculty</th>
+                <th>Geo</th>
+                <th>Face</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="recentBody">
+              <tr>
+                <td colspan="7" class="empty-row">Loading…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <!-- Branch Admins -->
+    <div class="tab-panel" id="branch-admins-tab">
+      <div class="page-header">
+        <h2>Branch Admins</h2>
+        <p>Manage branch-specific administrators</p>
+      </div>
+      <div class="section-card collapsible">
+        <div class="section-title toggle-header" data-target="addBranchAdminForm">
+          <span>➕ Add Branch Admin</span>
+          <svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M5 8l5 5 5-5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div id="addBranchAdminForm" class="collapsible-body">
+          <div class="form-grid">
+            <div class="field-group"><label>Username *</label>
+              <div class="input-wrap"><input type="text" id="baUsername" placeholder="e.g. cse_admin"
+                  style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group"><label>Password *</label>
+              <div class="input-wrap"><input type="text" id="baPassword" value="admin123" style="padding-left:0.9rem" />
+              </div>
+            </div>
+            <div class="field-group"><label>Branch *</label>
+              <div class="input-wrap"><input type="text" id="baBranch" placeholder="e.g. CSE"
+                  style="padding-left:0.9rem" /></div>
+            </div>
+          </div>
+          <button class="btn-primary" id="addBranchAdminBtn">Add Branch Admin</button>
+          <div id="addBranchAdminMsg" class="msg-box hidden"></div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-title">Branch Admin List <button class="btn-sm" id="refreshBranchAdminsBtn"
+            onclick="loadBranchAdmins()">↻ Refresh</button></div>
+        <div class="table-wrapper">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Branch</th>
+                <th>Created At</th>
+              </tr>
+            </thead>
+            <tbody id="branchAdminsBody">
+              <tr>
+                <td colspan="4" class="empty-row">Loading…</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>
@@ -82,31 +228,63 @@
 
     <!-- Faculty -->
     <div class="tab-panel" id="faculty-tab">
-      <div class="page-header"><h2>Faculty Management</h2><p>Add and manage faculty accounts</p></div>
+      <div class="page-header">
+        <h2>Faculty Management</h2>
+        <p>Add and manage faculty accounts</p>
+      </div>
       <div class="section-card collapsible">
         <div class="section-title toggle-header" data-target="addFacultyForm">
           <span>➕ Add Faculty Member</span>
-          <svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8l5 5 5-5" stroke-linecap="round"/></svg>
+          <svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M5 8l5 5 5-5" stroke-linecap="round" />
+          </svg>
         </div>
         <div id="addFacultyForm" class="collapsible-body">
           <div class="form-grid">
-            <div class="field-group"><label>Full Name *</label><div class="input-wrap"><input type="text" id="fName" placeholder="e.g. Dr. Priya Sharma" style="padding-left:0.9rem"/></div></div>
-            <div class="field-group"><label>Username * (login)</label><div class="input-wrap"><input type="text" id="fUsername" placeholder="e.g. priya.sharma" style="padding-left:0.9rem"/></div></div>
-            <div class="field-group"><label>Email</label><div class="input-wrap"><input type="email" id="fEmail" placeholder="faculty@college.edu" style="padding-left:0.9rem"/></div></div>
-            <div class="field-group"><label>Department</label><div class="input-wrap"><input type="text" id="fDept" placeholder="e.g. Computer Science" style="padding-left:0.9rem"/></div></div>
-            <div class="field-group"><label>Subject</label><div class="input-wrap"><input type="text" id="fSubject" placeholder="e.g. Data Structures" style="padding-left:0.9rem"/></div></div>
-            <div class="field-group"><label>Password</label><div class="input-wrap"><input type="text" id="fPass" placeholder="Default: faculty123" value="faculty123" style="padding-left:0.9rem"/></div></div>
+            <div class="field-group"><label>Full Name *</label>
+              <div class="input-wrap"><input type="text" id="fName" placeholder="e.g. Dr. Priya Sharma"
+                  style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group"><label>Username * (login)</label>
+              <div class="input-wrap"><input type="text" id="fUsername" placeholder="e.g. priya.sharma"
+                  style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group"><label>Email</label>
+              <div class="input-wrap"><input type="email" id="fEmail" placeholder="faculty@college.edu"
+                  style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group"><label>Department</label>
+              <div class="input-wrap"><input type="text" id="fDept" placeholder="e.g. Computer Science"
+                  style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group"><label>Password</label>
+              <div class="input-wrap"><input type="text" id="fPass" placeholder="Default: faculty123" value="faculty123"
+                  style="padding-left:0.9rem" /></div>
+            </div>
           </div>
           <button class="btn-primary" id="addFacultyBtn">Add Faculty</button>
           <div id="addFacultyMsg" class="msg-box hidden"></div>
         </div>
       </div>
       <div class="section-card">
-        <div class="section-title">Faculty List <button class="btn-sm" id="refreshFacultyBtn" onclick="loadFaculty()">↻ Refresh</button></div>
+        <div class="section-title">Faculty List <button class="btn-sm" id="refreshFacultyBtn" onclick="loadFaculty()">↻
+            Refresh</button></div>
         <div class="table-wrapper">
           <table class="records-table">
-            <thead><tr><th>ID</th><th>Name</th><th>Username</th><th>Department</th><th>Subject</th><th>Action</th></tr></thead>
-            <tbody id="facultyBody"><tr><td colspan="6" class="empty-row">Loading…</td></tr></tbody>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Username</th>
+                <th>Department</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="facultyBody">
+              <tr>
+                <td colspan="5" class="empty-row">Loading…</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>
@@ -114,18 +292,47 @@
 
     <!-- Students -->
     <div class="tab-panel" id="students-tab">
-      <div class="page-header"><h2>Students</h2><p>Manage student accounts and face enrollment</p></div>
+      <div class="page-header">
+        <h2>Students</h2>
+        <p>Manage student accounts and face enrollment</p>
+      </div>
       <div class="section-card collapsible">
         <div class="section-title toggle-header" data-target="addStudentForm">
           <span>➕ Add New Student</span>
-          <svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8l5 5 5-5" stroke-linecap="round"/></svg>
+          <svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M5 8l5 5 5-5" stroke-linecap="round" />
+          </svg>
         </div>
         <div id="addStudentForm" class="collapsible-body">
           <div class="form-grid">
-            <div class="field-group"><label>Full Name *</label><div class="input-wrap"><input type="text" id="sName" placeholder="e.g. Riya Sharma" style="padding-left:0.9rem"/></div></div>
-            <div class="field-group"><label>Roll Number *</label><div class="input-wrap"><input type="text" id="sRoll" placeholder="e.g. CS2024001" style="padding-left:0.9rem"/></div></div>
-            <div class="field-group"><label>Email</label><div class="input-wrap"><input type="email" id="sEmail" placeholder="student@college.edu" style="padding-left:0.9rem"/></div></div>
-            <div class="field-group"><label>Password</label><div class="input-wrap"><input type="text" id="sPass" value="pass1234" style="padding-left:0.9rem"/></div></div>
+            <div class="field-group"><label>Full Name *</label>
+              <div class="input-wrap"><input type="text" id="sName" placeholder="e.g. Riya Sharma"
+                  style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group"><label>Roll Number *</label>
+              <div class="input-wrap"><input type="text" id="sRoll" placeholder="e.g. 160123733"
+                  style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group"><label>Email</label>
+              <div class="input-wrap"><input type="email" id="sEmail" placeholder="student@college.edu"
+                  style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group" id="sBranchGroup"><label>Branch</label>
+              <div class="input-wrap"><input type="text" id="sBranch" placeholder="e.g. CSE"
+                  style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group"><label>Semester</label>
+              <div class="input-wrap"><input type="number" id="sSem" placeholder="e.g. 6" min="1" max="8"
+                  style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group"><label>Section</label>
+              <div class="input-wrap"><input type="text" id="sSection" placeholder="e.g. 1"
+                  style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group"><label>Password</label>
+              <div class="input-wrap"><input type="text" id="sPass" value="pass1234" style="padding-left:0.9rem" />
+              </div>
+            </div>
           </div>
           <button class="btn-primary" id="addStudentBtn">Add Student</button>
           <div id="addStudentMsg" class="msg-box hidden"></div>
@@ -134,7 +341,9 @@
       <div class="section-card collapsible">
         <div class="section-title toggle-header" data-target="enrollFaceForm">
           <span>📷 Enroll Face</span>
-          <svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8l5 5 5-5" stroke-linecap="round"/></svg>
+          <svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M5 8l5 5 5-5" stroke-linecap="round" />
+          </svg>
         </div>
         <div id="enrollFaceForm" class="collapsible-body">
           <div class="enroll-layout">
@@ -142,7 +351,9 @@
               <div class="video-container">
                 <video id="enrollVideo" autoplay playsinline muted></video>
                 <canvas id="enrollCanvas" style="display:none"></canvas>
-                <div class="video-overlay"><div class="face-guide"></div></div>
+                <div class="video-overlay">
+                  <div class="face-guide"></div>
+                </div>
               </div>
               <div class="webcam-controls">
                 <button class="btn-secondary" id="startEnrollCamBtn">▶ Start Camera</button>
@@ -152,7 +363,8 @@
             <div class="enroll-info-panel">
               <div class="field-group">
                 <label>Student ID (from table below)</label>
-                <div class="input-wrap"><input type="number" id="enrollStudentId" placeholder="e.g. 1" style="padding-left:0.9rem"/></div>
+                <div class="input-wrap"><input type="number" id="enrollStudentId" placeholder="e.g. 1"
+                    style="padding-left:0.9rem" /></div>
               </div>
               <div class="enroll-instructions">
                 <div class="enroll-instructions-title">📋 How to Enroll</div>
@@ -171,8 +383,23 @@
         <div class="section-title">Student List <button class="btn-sm" id="refreshStudentsBtn">↻ Refresh</button></div>
         <div class="table-wrapper">
           <table class="records-table">
-            <thead><tr><th>ID</th><th>Name</th><th>Roll No.</th><th>Email</th><th>Face</th><th>Action</th></tr></thead>
-            <tbody id="studentsBody"><tr><td colspan="6" class="empty-row">Loading…</td></tr></tbody>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Roll No.</th>
+                <th>Branch</th>
+                <th>Sem</th>
+                <th>Section</th>
+                <th>Face</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="studentsBody">
+              <tr>
+                <td colspan="8" class="empty-row">Loading…</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>
@@ -180,18 +407,35 @@
 
     <!-- Classrooms -->
     <div class="tab-panel" id="classrooms-tab">
-      <div class="page-header"><h2>Classrooms</h2><p>Define geo-fence boundaries</p></div>
+      <div class="page-header">
+        <h2>Classrooms</h2>
+        <p>Define geo-fence boundaries</p>
+      </div>
       <div class="section-card collapsible">
         <div class="section-title toggle-header" data-target="addClassroomForm">
           <span>➕ Add Classroom</span>
-          <svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8l5 5 5-5" stroke-linecap="round"/></svg>
+          <svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M5 8l5 5 5-5" stroke-linecap="round" />
+          </svg>
         </div>
         <div id="addClassroomForm" class="collapsible-body">
           <div class="form-grid">
-            <div class="field-group"><label>Name *</label><div class="input-wrap"><input type="text" id="cName" placeholder="e.g. Lab 3A" style="padding-left:0.9rem"/></div></div>
-            <div class="field-group"><label>Latitude *</label><div class="input-wrap"><input type="number" id="cLat" placeholder="e.g. 17.3850" step="any" style="padding-left:0.9rem"/></div></div>
-            <div class="field-group"><label>Longitude *</label><div class="input-wrap"><input type="number" id="cLon" placeholder="e.g. 78.4867" step="any" style="padding-left:0.9rem"/></div></div>
-            <div class="field-group"><label>Radius (metres)</label><div class="input-wrap"><input type="number" id="cRadius" value="50" min="5" max="1000" style="padding-left:0.9rem"/></div></div>
+            <div class="field-group"><label>Name *</label>
+              <div class="input-wrap"><input type="text" id="cName" placeholder="e.g. Lab 3A"
+                  style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group"><label>Latitude *</label>
+              <div class="input-wrap"><input type="number" id="cLat" placeholder="e.g. 17.3850" step="any"
+                  style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group"><label>Longitude *</label>
+              <div class="input-wrap"><input type="number" id="cLon" placeholder="e.g. 78.4867" step="any"
+                  style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group"><label>Radius (metres)</label>
+              <div class="input-wrap"><input type="number" id="cRadius" value="50" min="5" max="1000"
+                  style="padding-left:0.9rem" /></div>
+            </div>
           </div>
           <div style="display:flex;gap:0.8rem;margin-bottom:0.8rem;flex-wrap:wrap;">
             <button class="btn-secondary use-location-btn" id="useMyLocationBtn">📍 Use My Location</button>
@@ -201,11 +445,25 @@
         </div>
       </div>
       <div class="section-card">
-        <div class="section-title">Classroom List <button class="btn-sm" id="refreshClassroomsBtn">↻ Refresh</button></div>
+        <div class="section-title">Classroom List <button class="btn-sm" id="refreshClassroomsBtn">↻ Refresh</button>
+        </div>
         <div class="table-wrapper">
           <table class="records-table">
-            <thead><tr><th>ID</th><th>Name</th><th>Latitude</th><th>Longitude</th><th>Radius</th><th>Action</th></tr></thead>
-            <tbody id="classroomsBody"><tr><td colspan="6" class="empty-row">Loading…</td></tr></tbody>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Latitude</th>
+                <th>Longitude</th>
+                <th>Radius</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="classroomsBody">
+              <tr>
+                <td colspan="6" class="empty-row">Loading…</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>
@@ -213,13 +471,31 @@
 
     <!-- Sessions -->
     <div class="tab-panel" id="sessions-tab">
-      <div class="page-header"><h2>All Sessions</h2><p>Sessions created by all faculty</p></div>
+      <div class="page-header">
+        <h2>All Sessions</h2>
+        <p>Sessions created by all faculty</p>
+      </div>
       <div class="section-card">
         <div class="section-title">Sessions <button class="btn-sm" id="refreshSessionsBtn">↻ Refresh</button></div>
         <div class="table-wrapper">
           <table class="records-table">
-            <thead><tr><th>ID</th><th>Subject</th><th>Faculty</th><th>Classroom</th><th>Started</th><th>Attendance</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody id="sessionsBody"><tr><td colspan="8" class="empty-row">Loading…</td></tr></tbody>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Subject</th>
+                <th>Faculty</th>
+                <th>Classroom</th>
+                <th>Started</th>
+                <th>Attendance</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="sessionsBody">
+              <tr>
+                <td colspan="8" class="empty-row">Loading…</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>
@@ -228,7 +504,7 @@
           <button class="modal-close" id="closeQrModal">✕</button>
           <h3>📱 Session QR Code</h3>
           <p class="modal-sub" id="qrSessionLabel"></p>
-          <img id="qrImage" src="" alt="QR" class="qr-modal-img"/>
+          <img id="qrImage" src="" alt="QR" class="qr-modal-img" />
           <p class="qr-expiry" id="qrExpiry"></p>
           <p class="modal-hint">Students scan this to assist attendance. Geo + Face still required.</p>
         </div>
@@ -244,14 +520,133 @@
       <div class="section-card">
         <div class="table-wrapper">
           <table class="records-table">
-            <thead><tr><th>Student</th><th>Roll No.</th><th>Subject</th><th>Faculty</th><th>Classroom</th><th>Geo</th><th>Face</th><th>QR</th><th>Similarity</th><th>Time</th></tr></thead>
-            <tbody id="reportBody"><tr><td colspan="10" class="empty-row">Loading…</td></tr></tbody>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Roll No.</th>
+                <th>Subject</th>
+                <th>Faculty</th>
+                <th>Classroom</th>
+                <th>Geo</th>
+                <th>Face</th>
+                <th>QR</th>
+                <th>Similarity</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="reportBody">
+              <tr>
+                <td colspan="10" class="empty-row">Loading…</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>
     </div>
 
+    <!-- Timetable Management -->
+    <div class="tab-panel" id="manage-timetable-tab">
+      <div class="page-header">
+        <h2>Timetable Management</h2>
+        <p>Build the timetable and assign faculty</p>
+      </div>
+      <div class="section-card collapsible">
+        <div class="section-title toggle-header" data-target="addTimetableForm">
+          <span>➕ Add Timetable Slot</span>
+          <svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M5 8l5 5 5-5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div id="addTimetableForm" class="collapsible-body">
+          <div class="form-grid">
+            <div class="field-group" id="tBranchGroup">
+              <label>Branch *</label>
+              <div class="input-wrap"><input type="text" id="tBranch" placeholder="e.g. CSE" style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group">
+              <label>Semester *</label>
+              <div class="input-wrap"><input type="number" id="tSem" placeholder="e.g. 6" min="1" max="8" style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group">
+              <label>Section *</label>
+              <div class="input-wrap"><input type="text" id="tSection" placeholder="e.g. 1" style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group">
+              <label>Day of Week *</label>
+              <div class="input-wrap">
+                <select id="tDay" style="padding-left:0.9rem; width:100%; border:none; background:transparent; outline:none; color:inherit;">
+                  <option value="Mon">Monday</option>
+                  <option value="Tue">Tuesday</option>
+                  <option value="Wed">Wednesday</option>
+                  <option value="Thu">Thursday</option>
+                  <option value="Fri">Friday</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-group">
+              <label>Period *</label>
+              <div class="input-wrap">
+                <select id="tPeriod" style="padding-left:0.9rem; width:100%; border:none; background:transparent; outline:none; color:inherit;">
+                  <option value="1">I</option>
+                  <option value="2">II</option>
+                  <option value="3">III</option>
+                  <option value="4">IV</option>
+                  <option value="5">V</option>
+                  <option value="6">VI</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-group">
+              <label>Subject *</label>
+              <div class="input-wrap"><input type="text" id="tSubject" placeholder="e.g. AIML" style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group">
+              <label>Room (Optional)</label>
+              <div class="input-wrap"><input type="text" id="tRoom" placeholder="e.g. Lab-3" style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group">
+              <label>Batch (Optional)</label>
+              <div class="input-wrap"><input type="text" id="tBatch" placeholder="e.g. B1" style="padding-left:0.9rem" /></div>
+            </div>
+            <div class="field-group" style="grid-column: 1 / -1;">
+              <label>Assign Faculty *</label>
+              <div class="input-wrap">
+                <select id="tFaculty" style="padding-left:0.9rem; width:100%; border:none; background:transparent; outline:none; color:inherit;">
+                  <option value="">Select Faculty...</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <button class="btn-primary" id="addTimetableSlotBtn">Save Timetable Slot</button>
+          <div id="addTimetableMsg" class="msg-box hidden"></div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-title">Timetable Slots <button class="btn-sm" id="refreshTimetableBtn">↻ Refresh</button></div>
+        <div class="table-wrapper">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Class</th>
+                <th>Day/Period</th>
+                <th>Subject</th>
+                <th>Room/Batch</th>
+                <th>Faculty</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="timetableAdminBody">
+              <tr>
+                <td colspan="7" class="empty-row">Loading…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </main>
   <script src="/static/js/admin.js"></script>
 </body>
+
 </html>

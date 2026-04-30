@@ -31,8 +31,8 @@ except ImportError:
 # ── Config ─────────────────────────────────────────────────────────────────
 MODEL_NAME         = "Facenet512"   # Options: Facenet512, ArcFace, VGG-Face
 DETECTOR_BACKEND   = "opencv"       # Fast, works offline, uses Haar cascade
-SIMILARITY_THRESHOLD = 0.70         # Cosine similarity — tune if needed
-                                    # 0.70 = balanced, 0.80 = stricter
+SIMILARITY_THRESHOLD = 0.65         # Cosine similarity — tune if needed
+                                    # 0.65 = balanced, 0.70 = stricter
 
 
 # ── Image helpers ──────────────────────────────────────────────────────────

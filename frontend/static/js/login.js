@@ -21,7 +21,7 @@ form.addEventListener('submit', async (e) => {
     if (!res.ok) { showError(data.error || 'Login failed'); return; }
 
     // Redirect based on role
-    const routes = { admin: '/admin', faculty: '/faculty', student: '/student' };
+    const routes = { admin: '/admin', branch_admin: '/admin', faculty: '/faculty', student: '/student' };
     window.location.href = routes[data.role] || '/';
   } catch {
     showError('Network error — is the server running?');
